@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #E5E7EB;
+        }
+        .control-panel { background-color: #1F2937; }
+        .schematic-bg { background-color: #1F2937; }
+        .data-card { background-color: #1F2937; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #34D399;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .slider-thumb::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #34D399;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .btn-active { background-color: #10B981; color: white; }
+        .btn-inactive { background-color: #374151; color: #D1D5DB; }
+
+        /* Animation for power flow */
+        .power-flow {
+            stroke-dasharray: 8;
+            animation: dash 0.5s linear infinite;
+        }
+        .power-flow.slow { animation-duration: 1s; }
+        .power-flow.fast { animation-duration: 0.3s; }
+        @keyframes dash { to { stroke-dashoffset: -16; } }
+
+        /* Icon styling */
+        .icon {
+            width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            border: 2px solid #4B5563;
+        }
+        .component-label { font-size: 0.9rem; font-weight: 500; text-align: center; }

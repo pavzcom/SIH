@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASHDM - Virtual Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- HEADER -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">Autonomous Solar-Hybrid Dewatering Module (ASHDM)</h1>
+            <p class="text-lg text-gray-400 mt-2">Virtual Prototype by Team ARK [अर्क]</p>
+        </header>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel p-6 rounded-lg shadow-lg mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                <!-- Weather Scenario Selector -->
+                <div class="md:col-span-1">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Weather Scenario</label>
+                    <div id="weather-buttons" class="flex space-x-2">
+                        <button id="btn-sunny" class="btn-active w-full py-2 px-4 rounded-md font-semibold transition-all">Sunny</button>
+                        <button id="btn-cloudy" class="btn-inactive w-full py-2 px-4 rounded-md font-semibold transition-all">Cloudy</button>
+                        <button id="btn-monsoon" class="btn-inactive w-full py-2 px-4 rounded-md font-semibold transition-all">Monsoon</button>
+                    </div>
+                </div>
+                <!-- Time Slider -->
+                <div class="md:col-span-2">
+                     <div class="flex justify-between items-center mb-1">
+                        <label for="time-slider" class="block text-sm font-medium text-gray-300">Time of Day</label>
+                        <span id="time-display" class="text-xl font-bold text-emerald-400">00:00</span>
+                    </div>
+                    <input id="time-slider" type="range" min="0" max="23" value="0" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider-thumb">
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN DASHBOARD AREA -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: System Schematic -->
+            <div class="lg:col-span-2 schematic-bg p-6 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-bold mb-6 text-center text-white">Live System Schematic</h2>
+                <div class="relative w-full h-[400px]">
+                    <svg id="schematic-svg" class="w-full h-full" viewBox="0 0 600 300">
+                        <!-- Components -->
+                        <g id="solar-component" transform="translate(50, 125)">
+                            <foreignObject width="80" height="80">
+                                <div class="icon bg-yellow-500/20 border-yellow-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                </div>
+                            </foreignObject>
+                            <text class="component-label" x="40" y="95" fill="#E5E7EB">Solar Array</text>
+                            <text id="solar-output-label" font-weight="bold" x="40" y="115" text-anchor="middle" fill="#FBBF24">0 kW</text>
+                        </g>
+
+                        <g id="pump-component" transform="translate(470, 125)">
+                            <foreignObject width="80" height="80">
+                                <div id="pump-icon-bg" class="icon bg-red-500/20 border-red-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                                </div>
+                            </foreignObject>
+                            <text class="component-label" x="40" y="95" fill="#E5E7EB">Dewatering Pump</text>
+                            <text id="pump-status-label" font-weight="bold" x="40" y="115" text-anchor="middle" fill="#F87171">OFF</text>
+                        </g>
+
+                        <g id="battery-component" transform="translate(260, 200)">
+                             <foreignObject width="80" height="80">
+                                <div class="icon bg-blue-500/20 border-blue-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12H3" /></svg>
+                                </div>
+                            </foreignObject>
+                            <text class="component-label" x="40" y="95" fill="#E5E7EB">LFP Battery (BESS)</text>
+                             <text id="battery-status-label" font-weight="bold" x="40" y="115" text-anchor="middle" fill="#93C5FD">IDLE</text>
+                        </g>
+                        
+                        <!-- Power Flow Lines -->
+                        <path id="flow-solar-pump" d="M 130 165 C 250 50, 350 50, 470 165" stroke="#FBBF24" stroke-width="4" fill="none" opacity="0"/>
+                        <path id="flow-solar-battery" d="M 120 185 Q 200 250, 260 240" stroke="#FBBF24" stroke-width="4" fill="none" opacity="0"/>
+                        <path id="flow-battery-pump" d="M 340 240 Q 420 250, 500 185" stroke="#60A5FA" stroke-width="4" fill="none" opacity="0"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Right Column: Data Visualization -->
+            <div class="flex flex-col gap-8">
+                <div class="data-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-bold mb-2 text-white">Battery State of Charge</h3>
+                    <div id="battery-soc-display" class="text-6xl font-bold text-emerald-400">100%</div>
+                    <div class="w-full bg-gray-600 rounded-full h-4 mt-4">
+                        <div id="battery-soc-bar" class="bg-emerald-500 h-4 rounded-full" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div class="data-card p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold mb-4 text-white">Live Power Metrics</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-300">Solar Output</span>
+                            <span id="metric-solar" class="font-bold text-lg text-yellow-400">0 kW</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-300">Pump Consumption</span>
+                            <span id="metric-pump" class="font-bold text-lg text-red-400">0 kW</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-300">Battery Power</span>
+                            <span id="metric-battery" class="font-bold text-lg text-blue-400">0 kW</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Performance Graph -->
+        <div class="mt-8 data-card p-6 rounded-lg shadow-lg h-64">
+          <h2 class="text-2xl font-bold mb-4 text-white">24-Hour Performance Analysis</h2>
+          <div class="h-96">
+            <canvas id="performance-chart"></canvas>
+          </div>
+        </div>
+
+    </div>
+    <script src="script.js"></script> 
+</body>
+</html>
